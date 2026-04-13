@@ -1,0 +1,22 @@
+{
+    "config": {
+        "versao": "2.0.0",
+            "moeda": "R$"
+              },
+                "empregos": [
+                    { "n": "Testador de Jogos", "s": 2500, "a": 16, "e": 0 },
+                        { "n": "Desenvolvedor de IA", "s": 15000, "a": 22, "e": 3 },
+                            { "n": "Neurocirurgião", "s": 45000, "a": 30, "e": 4 },
+                                { "n": "Piloto de Caça", "s": 12000, "a": 20, "e": 2 },
+                                    { "n": "Especialista em Cibersegurança", "s": 9000, "a": 19, "e": 2 },
+                                        { "n": "Astronauta", "s": 55000, "a": 28, "e": 4 },
+                                            { "n": "Diplomata", "s": 18000, "a": 25, "e": 3 }
+                                              ],
+                                                "loja": [
+                                                    { "n": "Bicicleta", "v": 500 },
+                                                        { "n": "Carro Popular", "v": 60000 },
+                                                            { "n": "Apartamento", "v": 300000 },
+                                                                { "n": "Iate", "v": 12000000 }
+                                                                  ]
+                                                                  }
+

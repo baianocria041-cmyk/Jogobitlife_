@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>BitLife: Database Edition</title>
+    <style>
+        /* (Mantendo o estilo anterior para brevidade, mas com melhorias) */
+        :root { --green: #2ecc71; --dark: #2c3e50; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--dark); color: #333; display: flex; justify-content: center; padding: 20px; }
+        #game-container { width: 450px; background: white; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; height: 90vh; position: relative; }
+        #log { flex: 1; overflow-y: auto; padding: 20px; background: #f9f9f9; border-bottom: 2px solid #eee; display: flex; flex-direction: column-reverse; }
+        .btn-age { background: var(--green); color: white; padding: 20px; border: none; width: 100%; font-size: 20px; cursor: pointer; font-weight: bold; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 10px; background: #eee; }
+        .overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 10; padding: 20px; box-sizing: border-box; }
+        .row { border: 1px solid #ddd; padding: 10px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div style="background:var(--green); color:white; padding:15px; text-align:center;">
+        <h2 id="job-title">Carregando Banco de Dados...</h2>
+        <h3 id="money-val">R$ 0</h3>
+    </div>
+
+    <div id="log"></div>
+
+    <div id="menu" class="overlay">
+        <h2 id="menu-name">Menu</h2><hr><br>
+        <div id="menu-list"></div>
+        <button onclick="fecharMenu()" style="width:100%; padding:10px; margin-top:10px;">Voltar</button>
+    </div>
+
+    <button class="btn-age" onclick="envelhecer()">+ ENVELHECER</button>
+    <div class="controls">
+        <button onclick="abrirVagas()">Trabalhos</button>
+        <button onclick="abrirLoja()">Loja</button>
+    </div>
+</div>
+
+<script>
+    let player = { age: 0, money: 0, job: null, alive: true };
+    let db = { empregos: [], loja: [] }; // Onde os dados do JSON vão ficar
+
+    // FUNÇÃO CRITICAL: Carrega o arquivo externo
+    async function carregarBancoDeDados() {
+        try {
+            const response = await fetch('dados.json');
+            db = await response.json();
+            addLog("✔️ Banco de dados externo carregado com sucesso!");
+            atualizarTela();
+        } catch (e) {
+            addLog("❌ Erro ao carregar dados.json! Verifique se o arquivo está na mesma pasta.");
+        }
+    }
+
+    function addLog(msg) {
+        const log = document.getElementById('log');
+        log.innerHTML += `<div style="margin-bottom:10px; padding:10px; background:white; border-radius:5px;">${msg}</div>`;
+    }
+
+    function atualizarTela() {
+        document.getElementById('money-val').innerText = "R$ " + player.money.toLocaleString();
+        document.getElementById('job-title').innerText = player.job ? player.job.n : "Desempregado";
+    }
+
+    function envelhecer() {
+        player.age++;
+        if(player.job) player.money += player.job.s;
+        addLog(`🎂 Você completou ${player.age} anos.`);
+        atualizarTela();
+    }
+
+    function abrirVagas() {
+        let lista = document.getElementById('menu-list');
+        lista.innerHTML = "";
+        db.empregos.forEach(j => {
+            lista.innerHTML += `
+                <div class="row">
+                    <span><b>${j.n}</b><br><small>Salário: R$ ${j.s}</small></span>
+                    <button onclick="contratar('${j.n}')">Aceitar</button>
+                </div>`;
+        });
+        document.getElementById('menu').style.display = 'block';
+    }
+
+    function contratar(nome) {
+        player.job = db.empregos.find(j => j.n === nome);
+        addLog(`💼 Você agora é ${nome}!`);
+        fecharMenu();
+    }
+
+    function abrirLoja() {
+        let lista = document.getElementById('menu-list');
+        lista.innerHTML = "";
+        db.loja.forEach(item => {
+            lista.innerHTML += `
+                <div class="row">
+                    <span><b>${item.n}</b><br><small>Preço: R$ ${item.v}</small></span>
+                    <button onclick="comprar('${item.n}', ${item.v})">Comprar</button>
+                </div>`;
+        });
+        document.getElementById('menu').style.display = 'block';
+    }
+
+    function fecharMenu() { document.getElementById('menu').style.display = 'none'; atualizarTela(); }
+
+    // Iniciar carregamento
+    carregarBancoDeDados();
+</script>
+</body>
+</html>
